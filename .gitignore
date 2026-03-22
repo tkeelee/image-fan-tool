@@ -1,0 +1,32 @@
+# 通用
+.DS_Store
+.env
+.env.*
+.vscode/
+.idea/
+*.log
+logs/
+
+# Node/前端常见
+node_modules/
+dist/
+build/
+out/
+coverage/
+
+# 临时文件
+*.swp
+*.swo
+*.tmp
+*.bak
+
+# 操作系统/工具生成
+Thumbs.db
+.parcel-cache/
+.turbo/
+.cache/
+
+# 压缩产物
+*.zip
+*.tar
+*.tgz

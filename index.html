@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片扇形拼接工具 - 孔雀开屏效果</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🦚 图片扇形拼接工具</h1>
+            <p>创建孔雀开屏般的图片展示效果</p>
+        </header>
+
+        <div class="main-content">
+            <!-- 控制面板 -->
+            <div class="control-panel">
+                <div class="upload-section">
+                    <h3>📁 选择图片</h3>
+                    <input type="file" id="imageInput" multiple accept="image/*" style="display: none;">
+                    <button id="uploadBtn" class="upload-btn">选择多张图片</button>
+                    <div id="imageCounter" class="image-counter">已选择 0 张图片</div>
+                </div>
+
+                <div class="angle-section">
+                    <h3>📐 扇形角度</h3>
+                    <div class="angle-controls">
+                        <input type="range" id="angleSlider" min="30" max="360" value="180" step="1">
+                        <input type="number" id="angleInput" min="30" max="360" value="180" step="1">
+                        <span>度</span>
+                    </div>
+                    <div class="preset-angles">
+                        <button class="preset-btn" data-angle="180">半圆 180°</button>
+                        <button class="preset-btn" data-angle="270">3/4圆 270°</button>
+                        <button class="preset-btn" data-angle="360">全圆 360°</button>
+                    </div>
+                </div>
+
+                <div class="size-section">
+                    <h3>📏 图片尺寸</h3>
+                    <div class="size-controls">
+                        <label for="imageSizeSlider">图片大小:</label>
+                        <input type="range" id="imageSizeSlider" min="80" max="300" value="120" step="10">
+                        <span id="sizeValue">120px</span>
+                    </div>
+                    <div class="radius-controls">
+                        <label for="radiusSlider">扇形半径:</label>
+                        <input type="range" id="radiusSlider" min="200" max="600" value="350" step="10">
+                        <span id="radiusValue">350px</span>
+                    </div>
+                    <div class="text-controls">
+                        <label for="textSizeSlider">标题文字:</label>
+                        <input type="range" id="textSizeSlider" min="12" max="24" value="16" step="1">
+                        <span id="textSizeValue">16px</span>
+                    </div>
+                </div>
+
+                <div class="center-section">
+                    <h3>⭕ 圆心设置</h3>
+                    <div class="center-controls">
+                        <label for="centerSizeSlider">圆心直径:</label>
+                        <input type="range" id="centerSizeSlider" min="60" max="400" value="100" step="10">
+                        <span id="centerSizeValue">100px</span>
+                    </div>
+                    <div class="center-text-controls">
+                        <label for="centerText">圆心文字:</label>
+                        <input type="text" id="centerText" placeholder="输入圆心文字" value="">
+                    </div>
+                    <div class="center-font-controls">
+                        <label for="centerFontSlider">圆心字体:</label>
+                        <input type="range" id="centerFontSlider" min="14" max="64" value="20" step="1">
+                        <span id="centerFontValue">20px</span>
+                    </div>
+                    <div class="line-controls">
+                        <label>
+                            <input type="checkbox" id="showLines" checked>
+                            显示连接线
+                        </label>
+                    </div>
+                </div>
+
+                <div class="export-section">
+                    <h3>💾 导出图片</h3>
+                    <button id="exportBtn" class="export-btn" disabled>导出为PNG</button>
+                </div>
+            </div>
+
+            <!-- 预览区域 -->
+            <div class="preview-section">
+                <div class="preview-header">
+                    <h3>🎨 效果预览</h3>
+                    <div class="zoom-controls">
+                        <button id="zoomOutBtn" class="zoom-btn">🔍➖</button>
+                        <span id="zoomLevel">100%</span>
+                        <button id="zoomInBtn" class="zoom-btn">🔍➕</button>
+                        <button id="fitToScreenBtn" class="zoom-btn">📐</button>
+                    </div>
+                </div>
+                <div class="canvas-container" id="canvasContainer">
+                    <canvas id="previewCanvas" width="1200" height="900"></canvas>
+                    <div id="emptyState" class="empty-state">
+                        <div class="empty-icon">🖼️</div>
+                        <p>请选择图片开始创作</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图片列表 -->
+        <div class="image-list-section" id="imageListSection" style="display: none;">
+            <h3>📋 图片管理</h3>
+            <div id="imageList" class="image-list"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>支持 JPG、PNG、GIF、WebP 等常见图片格式 | 最多支持20张图片</p>
+    </footer>
+
+    <script>
+        // 确保所有模块在DOM加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 等待一下确保所有脚本加载完成
+            setTimeout(() => {
+                console.log('开始初始化模块...');
+                
+                // 检查并创建全局实例
+                if (typeof ImageHandler !== 'undefined') {
+                    window.imageHandler = new ImageHandler();
+                    console.log('✅ ImageHandler 已创建');
+                } else {
+                    console.error('❌ ImageHandler 类未找到');
+                }
+                
+                if (typeof FanRenderer !== 'undefined') {
+                    window.fanRenderer = new FanRenderer();
+                    console.log('✅ FanRenderer 已创建');
+                } else {
+                    console.error('❌ FanRenderer 类未找到');
+                }
+                
+                if (typeof ImageExporter !== 'undefined') {
+                    window.imageExporter = new ImageExporter();
+                    console.log('✅ ImageExporter 已创建');
+                } else {
+                    console.error('❌ ImageExporter 类未找到');
+                }
+                
+                if (typeof FanImageTool !== 'undefined') {
+                    window.fanImageTool = new FanImageTool();
+                    console.log('✅ FanImageTool 已创建');
+                } else {
+                    console.error('❌ FanImageTool 类未找到');
+                }
+                
+                console.log('🎉 所有模块初始化完成');
+            }, 100);
+        });
+    </script>
+    <script src="js/imageHandler.js"></script>
+    <script src="js/fanRenderer.js"></script>
+    <script src="js/exporter.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
